@@ -1,0 +1,22 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/inbox/{messageId} {
+      allow read, create, update, delete: if request.auth != null
+                                           && request.auth.uid == userId;
+    }
+
+    match /customers/{customerId} {
+      allow read, delete: if request.auth != null
+                          && (customerId == request.auth.uid
+                              || resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null
+                    && (customerId == request.auth.uid
+                        || resource.data.uid == request.auth.uid)
+                    && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

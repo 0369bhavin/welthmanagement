@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev": "npm --prefix wealthstep run dev",
+    "build": "npm --prefix wealthstep run build",
+    "lint": "npm --prefix wealthstep run lint"
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
+  }
+}

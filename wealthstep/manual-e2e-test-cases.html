@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wealthstep — Manual End-to-End Test Plan</title>
+<style>
+@page { size: A4; margin: 15mm 13mm 17mm; }
+* { box-sizing: border-box; }
+body { font: 9pt/1.4 Arial, Helvetica, sans-serif; color: #263252; margin: 0; }
+h1 { font-size: 25pt; line-height: 1.1; margin: 0 0 8mm; color: #202957; }
+h2 { font-size: 15pt; margin: 0 0 3mm; color: #202957; }
+h3 { font-size: 10pt; margin: 0 0 2mm; color: #4059e8; }
+p { margin: 1.5mm 0; }
+.cover { min-height: 245mm; padding: 20mm 8mm 10mm; display: flex; flex-direction: column; justify-content: space-between; }
+.brand { font-size: 14pt; font-weight: bold; color: #4059e8; }
+.sub { font-size: 12pt; color: #596383; max-width: 150mm; }
+.meta, .note { background: #f3f5fb; border-left: 3px solid #4059e8; padding: 4mm; border-radius: 2mm; }
+.warning { background: #fff8e6; border-left-color: #d48a12; }
+.small { color: #596383; font-size: 8pt; }
+.pagebreak { break-before: page; }
+.group { break-before: page; }
+.group:first-of-type { break-before: auto; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 0; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: #202957; color: white; text-align: left; padding: 2.2mm 1.8mm; font-size: 7.5pt; }
+td { vertical-align: top; padding: 2mm 1.8mm; border-bottom: 0.25mm solid #dfe4f0; }
+td:first-child { font-weight: bold; color: #4059e8; white-space: nowrap; }
+.priority { font-weight: bold; white-space: nowrap; }
+.p0 { color: #a52727; } .p1 { color: #a15a00; } .p2 { color: #596383; }
+ul { padding-left: 5mm; margin: 1mm 0; }
+.exec { margin: 5mm 0; }
+.exec td { height: 8mm; }
+.footer { margin-top: 5mm; border-top: 0.3mm solid #dfe4f0; padding-top: 2mm; color: #596383; font-size: 7.5pt; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div><div class="brand">wealthstep</div><div style="height:25mm"></div><h1>Manual End-to-End<br>Test Plan</h1><p class="sub">A complete hands-on test checklist for the Wealthstep web application, covering account access, customer planning, billing demo flows, settings, and cross-device behavior.</p></div>
+  <div>
+    <div class="meta"><b>Prepared:</b> 25 December 2026<br><b>Test type:</b> Manual end-to-end / exploratory acceptance<br><b>Scope:</b> All user-facing routes and primary workflows<br><b>Case count:</b> 72</div>
+    <div class="note warning" style="margin-top:5mm"><b>Billing scope:</b> Pricing and checkout are demo flows. Do not enter real card or bank details. Confirm the interface does not claim that real payment or refunds were processed.</div>
+    <p class="small" style="margin-top:8mm">Use a test account and fictional personal/financial values. Never upload a real payment receipt or sensitive identity document to a test environment.</p>
+  </div>
+</section>
+
+<section class="group">
+<h2>How to run this plan</h2>
+<div class="note"><b>Suggested setup</b><ul><li>Run against the intended local/staging build in a clean browser profile. Record browser, OS, viewport, build/commit, and Firebase environment.</li><li>Have one fresh account, one account with completed profile data, and (if available) a second browser/profile for signed-out checks.</li><li>Use fictional test data. Check browser console and Network for errors when a case fails; redact tokens, email, and personal values from evidence.</li><li>Mark each case Pass, Fail, Blocked, or Not run. Record observed result, timestamp, and screenshot/console evidence for failures.</li></ul></div>
+<h3>Priority</h3><p><b>P0</b> blocks core access, data integrity, or billing safety. <b>P1</b> important main flow. <b>P2</b> supporting or edge behavior.</p>
+<h3>Execution record</h3>
+<table class="exec"><thead><tr><th>Run date / tester</th><th>Build / environment</th><th>Browser / device</th><th>Overall result</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr></tbody></table>
+<table class="exec"><thead><tr><th>Case ID</th><th>Status</th><th>Observed result / defect reference</th></tr></thead><tbody><tr><td></td><td>Pass / Fail / Blocked</td><td></td></tr><tr><td></td><td>Pass / Fail / Blocked</td><td></td></tr><tr><td></td><td>Pass / Fail / Blocked</td><td></td></tr></tbody></table>
+<p class="small">For a failure, write exact steps, expected versus actual result, account state, and evidence filename. Do not put secrets in the report.</p>
+</section>
+
+<section class="group"><h2>1. Routes, authentication, and account recovery</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>AUTH-01</td><td class="priority p0">P0</td><td>Open `/` while signed out.</td><td>Login page loads; no protected customer data is visible.</td></tr>
+<tr><td>AUTH-02</td><td class="priority p0">P0</td><td>Open `/customers-list`, `/dashboard`, `/inbox`, `/basic-information`, `/pricing`, `/knowledge`, `/help`, `/personal-settings`, and `/global-settings` in a signed-out session.</td><td>Each protected route redirects to login; after successful login, return behavior is sensible and does not expose another account’s data.</td></tr>
+<tr><td>AUTH-03</td><td class="priority p1">P1</td><td>Open `/register`; submit empty form, malformed email, and mismatched/weak passwords; then submit valid fictional details.</td><td>Invalid entries show clear inline errors; valid submission shows progress/result and does not create duplicate accounts on repeat clicks.</td></tr>
+<tr><td>AUTH-04</td><td class="priority p1">P1</td><td>Attempt registration with an email already registered.</td><td>Account creation is rejected with a safe, understandable message; no partial duplicate profile appears.</td></tr>
+<tr><td>AUTH-05</td><td class="priority p0">P0</td><td>Log in with valid credentials, then with a wrong password and malformed email.</td><td>Valid login opens the authenticated app; invalid login is rejected without exposing secrets or crashing.</td></tr>
+<tr><td>AUTH-06</td><td class="priority p1">P1</td><td>Use the Google sign-in action when configured; cancel the provider popup and retry/complete with a test identity.</td><td>Cancel returns safely to the form; successful sign-in creates/loads the correct account; no blank popup loop.</td></tr>
+<tr><td>AUTH-07</td><td class="priority p1">P1</td><td>Use “forgot password” with a registered and an unregistered address.</td><td>Valid request reports next steps; response does not reveal whether an account exists; malformed email is rejected.</td></tr>
+<tr><td>AUTH-08</td><td class="priority p2">P2</td><td>Open OTP verification directly signed out; then open it in an authenticated session and try valid/invalid/expired code paths if enabled.</td><td>Route guard works; verification errors are clear; success proceeds to the intended next page.</td></tr>
+<tr><td>AUTH-09</td><td class="priority p1">P1</td><td>Refresh on a protected route and open the same app in a second tab after login.</td><td>Session remains consistent while valid; loading state is brief and does not flash another user’s data.</td></tr>
+<tr><td>AUTH-10</td><td class="priority p0">P0</td><td>Sign out using the account menu, then use browser Back and a saved protected URL.</td><td>Protected content is inaccessible after sign-out; user is routed to login and stale data is not displayed.</td></tr>
+<tr><td>AUTH-11</td><td class="priority p2">P2</td><td>Open an unknown URL and a route with an invalid query string.</td><td>Unknown path resolves to a safe login/fallback page; no uncaught error or sensitive detail appears.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>2. Customer profile and planning journey</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>PLAN-01</td><td class="priority p0">P0</td><td>Open `/basic-information` for a new account and for an account with saved data.</td><td>Form loads for the signed-in user; saved values populate; loading ends with either cloud data or a clear offline/local fallback.</td></tr>
+<tr><td>PLAN-02</td><td class="priority p1">P1</td><td>On Personal information, save with required fields empty, then correct each missing field and save.</td><td>Required-field errors identify fields; valid data saves and shows success feedback.</td></tr>
+<tr><td>PLAN-03</td><td class="priority p1">P1</td><td>Enter valid personal details, address, and notes; save and observe the next section.</td><td>Saved values persist; success message is perceivable; automatic navigation proceeds to Financial information.</td></tr>
+<tr><td>PLAN-04</td><td class="priority p1">P1</td><td>Change an existing personal value, save, refresh, and reopen the section.</td><td>Updated value remains; prior value is not restored from stale cache.</td></tr>
+<tr><td>PLAN-05</td><td class="priority p0">P0</td><td>On Financial information, attempt save without a valid income and expense; then enter at least one positive amount in each and save.</td><td>Invalid data is blocked with clear explanation; valid data saves and automatically advances to Health Plan.</td></tr>
+<tr><td>PLAN-06</td><td class="priority p1">P1</td><td>Change financial currency and enter income/expense frequencies (monthly and annual); verify built-in category names are static; click a row to reveal Delete, cancel the confirmation, then confirm deletion; add/name/remove a custom row.</td><td>Delete is hidden until a row is selected; confirmation offers Keep row/Delete row; cancel preserves the row, confirm removes it; custom rows can be named and removed; saved values persist.</td></tr>
+<tr><td>PLAN-07</td><td class="priority p1">P1</td><td>Choose/type a hospital; add a custom Health Plan program, select its row to reveal Delete, cancel and confirm deletion; test invalid amounts and save.</td><td>Delete stays hidden until the row is selected; cancel preserves the program; confirmation removes it; unnamed rows with amounts are blocked; custom hospital and named program save correctly.</td></tr>
+<tr><td>PLAN-08</td><td class="priority p1">P1</td><td>Complete Retirement Plan with valid values; test blank, negative, and boundary values.</td><td>Calculations and validation remain stable; valid save advances to Family Plan.</td></tr>
+<tr><td>PLAN-09</td><td class="priority p1">P1</td><td>Complete Family Plan, including household costs, debt, income, and spouse fields where applicable; save.</td><td>Data persists; optional spouse values can remain empty when appropriate; save feedback appears and next section opens.</td></tr>
+<tr><td>PLAN-10</td><td class="priority p1">P1</td><td>Complete Education Plan; select an education row to reveal Delete, cancel and confirm; select a child to reveal Remove child and test its confirmation; save the final section.</td><td>Row and child deletion require confirmation; cancel preserves data; confirmed deletion removes the selected item; Education data saves and the journey automatically navigates to `/pricing` only after save succeeds.</td></tr>
+<tr><td>PLAN-11</td><td class="priority p0">P0</td><td>Repeat the full Personal → Financial → Health → Retirement → Family → Education sequence from a fresh profile, saving each step.</td><td>Each saved step advances exactly once in the correct order; final save leads to Pricing; no unsaved section is skipped.</td></tr>
+<tr><td>PLAN-12</td><td class="priority p1">P1</td><td>Click a section in the profile navigation to revisit it, make an edit, save, and continue.</td><td>Direct section navigation works; save confirmation appears; intended next section is selected.</td></tr>
+<tr><td>PLAN-13</td><td class="priority p1">P1</td><td>Double-click Save or click repeatedly during a slow save; try navigating away during save.</td><td>No duplicate writes or repeated navigation; pending state is visible; user edits are not silently lost.</td></tr>
+<tr><td>PLAN-14</td><td class="priority p0">P0</td><td>With network/Firebase unavailable, save a section, reload, restore network, and revisit it.</td><td>App clearly distinguishes local/offline save from cloud sync; local data survives reload; later sync does not silently overwrite newer edits.</td></tr>
+<tr><td>PLAN-15</td><td class="priority p1">P1</td><td>Save under account A, sign out, sign into account B, and inspect profile data.</td><td>Account B does not see A’s data; account-scoped data is isolated.</td></tr>
+<tr><td>PLAN-16</td><td class="priority p2">P2</td><td>Use Export from a profile section; inspect downloaded file and contents.</td><td>Export contains the intended saved profile only, opens in a standard viewer, and does not include unrelated user data.</td></tr>
+<tr><td>PLAN-17</td><td class="priority p2">P2</td><td>Open and complete the risk questionnaire; dismiss it with close/Escape and submit valid answers.</td><td>Dialog opens and closes predictably; answers validate and persist as designed; focus returns to the invoking control.</td></tr>
+<tr><td>PLAN-18</td><td class="priority p1">P1</td><td>Use Back/Forward and refresh while on each planning section.</td><td>Selected section and entered/saved values stay coherent; browser navigation does not corrupt data or strand the user.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>3. Customer list, dashboard, and inbox</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>CUST-01</td><td class="priority p0">P0</td><td>Open `/customers-list` with a saved customer and with an empty account.</td><td>Correct account-scoped customer rows or a helpful empty state appear; offline warning is accurate when applicable.</td></tr>
+<tr><td>CUST-02</td><td class="priority p1">P1</td><td>Search by full name, partial name, email, phone, and a value with no match.</td><td>Results filter correctly; clearing search restores rows; no-match state is clear.</td></tr>
+<tr><td>CUST-03</td><td class="priority p2">P2</td><td>Apply each available filter, date filter, and sort order; combine filters and clear them.</td><td>Rows and result count match the selected criteria; controls remain usable on mobile.</td></tr>
+<tr><td>CUST-04</td><td class="priority p2">P2</td><td>Use pagination with enough records; test first/last page and a page after filtering.</td><td>Page controls and row count are correct; no duplicate or missing rows.</td></tr>
+<tr><td>CUST-05</td><td class="priority p1">P1</td><td>Choose Edit profile, modify a field, save, then cancel edits in a separate attempt.</td><td>Save persists changes; cancel discards unsaved changes; status feedback is visible.</td></tr>
+<tr><td>CUST-06</td><td class="priority p1">P1</td><td>Remove a customer using the available delete action and inspect the list after reload.</td><td>Destructive action is clear and deliberate; deleted row is removed and does not return unexpectedly.</td></tr>
+<tr><td>CUST-07</td><td class="priority p1">P1</td><td>Open `/dashboard` and review cards/charts with zero, partial, and completed profile data.</td><td>Dashboard renders without NaN/empty crashes; metrics reflect saved information and empty states explain missing data.</td></tr>
+<tr><td>CUST-08</td><td class="priority p1">P1</td><td>Open `/inbox` with and without billing events or cancellation requests.</td><td>Inbox route loads its intended content; empty and populated states are understandable; account isolation holds.</td></tr>
+<tr><td>CUST-09</td><td class="priority p2">P2</td><td>Open customer list with cloud unavailable, then restore connection and refresh.</td><td>Local fallback is labeled; no false cloud-success message; recovered cloud records reconcile safely.</td></tr>
+<tr><td>CUST-10</td><td class="priority p2">P2</td><td>Use table controls at narrow viewport and with long names/addresses.</td><td>Important content remains readable and reachable; no clipped actions or horizontal overflow that blocks use.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>4. Pricing, demo checkout, and cancellation</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>BILL-01</td><td class="priority p0">P0</td><td>Open `/pricing` with incomplete required plans and with all required plans saved.</td><td>Incomplete profile shows exactly what remains and links to the right section; complete profile can view plan choices.</td></tr>
+<tr><td>BILL-02</td><td class="priority p1">P1</td><td>Switch monthly/annual pricing and change Global Settings currency; reopen Pricing.</td><td>Illustrative amounts and labels update consistently and persist; no incorrect claim of a live quote.</td></tr>
+<tr><td>BILL-03</td><td class="priority p1">P1</td><td>Select each plan; close checkout with X, Escape, backdrop (if supported), and Keep current plan.</td><td>Dialog behavior is predictable; closing does not activate a plan or change saved data.</td></tr>
+<tr><td>BILL-04</td><td class="priority p0">P0</td><td>Open demo checkout and review copy before entering anything.</td><td>Clearly states demo-only; no real payment is taken; never asks for real payment credentials.</td></tr>
+<tr><td>BILL-05</td><td class="priority p1">P1</td><td>Choose demo UPI, credit-card, and debit-card options; submit blank and malformed fictional test values.</td><td>Method-specific validation works; invalid values do not activate a plan; no data is sent to a payment processor.</td></tr>
+<tr><td>BILL-06</td><td class="priority p1">P1</td><td>Submit acceptable fictional demo values for each method.</td><td>Only demo state is recorded; success message and current plan display are consistent; do not infer real payment success.</td></tr>
+<tr><td>BILL-07</td><td class="priority p1">P1</td><td>Refresh and sign back in after demo activation.</td><td>Stored demo plan status is consistent and clearly labeled as demo/trial.</td></tr>
+<tr><td>BILL-08</td><td class="priority p0">P0</td><td>Start cancellation; try submitting with no reason, no details (if required), and no evidence.</td><td>Request cannot submit until required reason/evidence rules are met; errors identify the missing item.</td></tr>
+<tr><td>BILL-09</td><td class="priority p1">P1</td><td>Choose each cancellation reason, enter explanation, select Keep plan, then reopen and submit a valid request.</td><td>Keep plan makes no changes; submitted request records selected reason/details and displays a clear request status.</td></tr>
+<tr><td>BILL-10</td><td class="priority p1">P1</td><td>Review purchase/expiry dates and refund estimate for under 30 days, 30–60 days, over 60 days, and missing purchase date.</td><td>Dates and rule/estimate are internally consistent and explicitly illustrative; missing or unverified payment shows zero/no actual refund.</td></tr>
+<tr><td>BILL-11</td><td class="priority p1">P1</td><td>Upload a valid purchase screenshot as JPG, PNG, or WebP within 5 MB; then test PDF, wrong MIME type, unreadable image, undersized image, and oversized image.</td><td>Only readable JPG/PNG/WebP images at least 320 × 200 pixels and no larger than 5 MB are accepted. PDF and invalid files are rejected with a clear message.</td></tr>
+<tr><td>BILL-12</td><td class="priority p0">P0</td><td>Try a valid image that is unrelated to a purchase, then a fictional receipt/screenshot with visible transaction date and reference.</td><td>Do not treat file extension alone as proof of purchase; unrelated evidence is not described as verified. If the app cannot validate receipt contents, the request is clearly pending review rather than approved.</td></tr>
+<tr><td>BILL-13</td><td class="priority p1">P1</td><td>Cause Firebase Storage upload failure or deny storage access; retry upload and submit.</td><td>Storage error is understandable; request is not falsely submitted as having evidence; retry works after service recovery.</td></tr>
+<tr><td>BILL-14</td><td class="priority p0">P0</td><td>Inspect cancellation request in UI/storage and attempt access from a second account.</td><td>Evidence and reasons are access-controlled to the account; do not expose public download links or other users’ records.</td></tr>
+<tr><td>BILL-15</td><td class="priority p0">P0</td><td>Inspect every checkout/cancellation confirmation and pricing footer for actual charge/refund wording.</td><td>Copy does not imply real payment, active paid access, or an issued refund while this remains demo-only.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>5. Knowledge, help, and account settings</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>HELP-01</td><td class="priority p1">P1</td><td>Open `/knowledge`; search articles, switch categories, open an article, and test no-match/unavailable states.</td><td>Search and categories update results; unavailable content has a recoverable message; no broken layout.</td></tr>
+<tr><td>HELP-02</td><td class="priority p2">P2</td><td>Open `/help`, expand/collapse FAQ items, including billing/cancellation questions.</td><td>Answers match current demo behavior and do not promise unpublished refund or support capabilities.</td></tr>
+<tr><td>HELP-03</td><td class="priority p1">P1</td><td>Submit the Help contact form empty, malformed, and with valid fictional message details.</td><td>Required fields validate; valid submission gives truthful confirmation and does not discard text on failure.</td></tr>
+<tr><td>SET-01</td><td class="priority p1">P1</td><td>Open Personal Settings, edit profile values, Save changes, refresh, then try Cancel.</td><td>Saved profile changes persist; Cancel discards edits; correct account identity is shown.</td></tr>
+<tr><td>SET-02</td><td class="priority p0">P0</td><td>Attempt email change with malformed address, wrong current password, then valid test account credentials.</td><td>Invalid attempts are rejected safely; successful change has clear confirmation and expected reauthentication behavior.</td></tr>
+<tr><td>SET-03</td><td class="priority p0">P0</td><td>Change password with wrong current password, mismatched confirmation, too-short new password, then valid test password.</td><td>Validation and Firebase errors are clear; password never appears in UI/logs; successful change works on next login.</td></tr>
+<tr><td>SET-04</td><td class="priority p1">P1</td><td>Open Global Settings, change currency and available preferences, save, refresh, and revisit pricing/financial forms.</td><td>Preferences persist and propagate consistently; no duplicate or conflicting currency source is shown.</td></tr>
+<tr><td>SET-05</td><td class="priority p2">P2</td><td>Trigger each settings dialog and close with close button, Escape, and keyboard navigation.</td><td>Dialog has a clear name, traps/returns focus appropriately, and does not leave background controls unexpectedly active.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>6. Responsive, accessibility, reliability, and security checks</h2><table><thead><tr><th>ID</th><th>Priority</th><th>Scenario and manual steps</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>CROSS-01</td><td class="priority p1">P1</td><td>Repeat core login, profile save, pricing, settings, and list flows at phone (360–390px), tablet, and desktop widths.</td><td>Controls remain visible and operable; no clipped modal, inaccessible action, or unintended horizontal scrolling.</td></tr>
+<tr><td>CROSS-02</td><td class="priority p0">P0</td><td>Complete core flows keyboard-only: Tab, Shift+Tab, Enter, Space, arrows, and Escape.</td><td>Logical focus order; visible focus; all actions usable without pointer; no keyboard trap.</td></tr>
+<tr><td>CROSS-03</td><td class="priority p1">P1</td><td>Use a screen reader on login, profile forms, save feedback, navigation, and dialogs.</td><td>Inputs have meaningful labels; required/error/success states are announced; headings and landmarks are sensible.</td></tr>
+<tr><td>CROSS-04</td><td class="priority p1">P1</td><td>Zoom to 200% and use increased text size; inspect color-only states and contrast.</td><td>Text and controls remain usable; status is conveyed by text/icon as well as color; no overlap or lost content.</td></tr>
+<tr><td>CROSS-05</td><td class="priority p1">P1</td><td>Throttle network and test page load, save, route changes, and image upload; then test offline/online recovery.</td><td>Loading state is clear; app avoids duplicate actions; failures are recoverable; no indefinite spinner.</td></tr>
+<tr><td>CROSS-06</td><td class="priority p2">P2</td><td>Open all primary routes in current Chrome/Edge and another supported browser; inspect console and failed requests.</td><td>No uncaught app errors, broken assets, or unexplained failed first-party requests.</td></tr>
+<tr><td>CROSS-07</td><td class="priority p1">P1</td><td>Enter HTML/script-like text in notes, help message, names, and search; inspect rendered result and storage.</td><td>Text is treated as text, not executed; no script or markup injection occurs.</td></tr>
+<tr><td>CROSS-08</td><td class="priority p0">P0</td><td>Inspect browser storage and network payloads for passwords, payment numbers, tokens, and cancellation evidence.</td><td>Secrets and real payment data are not stored/logged by demo UI; sensitive data is sent only to intended authenticated services.</td></tr>
+<tr><td>CROSS-09</td><td class="priority p1">P1</td><td>Use browser Back/Forward across auth, profile sections, pricing modal, and settings dialogs.</td><td>Navigation state is predictable; dialogs do not leave stale page state; protected data remains guarded.</td></tr>
+<tr><td>CROSS-10</td><td class="priority p2">P2</td><td>Inspect images, avatar fallback, empty charts, long text, and missing optional profile values.</td><td>Fallbacks render cleanly; no broken image icon or layout collapse; optional fields show an understandable empty state.</td></tr>
+</tbody></table></section>
+
+<section class="group"><h2>Run summary</h2><table class="exec"><thead><tr><th>Total cases</th><th>Pass</th><th>Fail</th><th>Blocked</th><th>Not run</th></tr></thead><tbody><tr><td>72</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+<h3>Release blockers / defects to resolve</h3><table class="exec"><thead><tr><th>Defect ID</th><th>Case ID(s)</th><th>Severity</th><th>Owner / status</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table>
+<div class="note warning"><b>Exit suggestion:</b> All P0 cases pass; no unresolved data loss, account-isolation, access-control, or misleading-payment issues; P1 failures are triaged and documented.</div>
+<div class="footer">Wealthstep manual end-to-end test plan · 25 December 2026 · Test against the build/environment under review.</div>
+</section>
+</body>
+</html>

@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+	min-height: 100%;
+	margin: 0;
+}
+
+body {
+	min-width: 0;
+	overflow-x: hidden;
+}
+
+/* Keep keyboard focus visible across native controls and Tailwind components. */
+:focus-visible {
+	outline: 3px solid #2447d8;
+	outline-offset: 3px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+	min-height: 24px;
+}
+
+/* Keep numeric fields editable without showing browser spinner arrows. */
+input[type="number"] {
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+	}
+}
