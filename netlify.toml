@@ -1,0 +1,4 @@
+[build]
+  base = "wealthstep"
+  command = "npm run build"
+  publish = "dist"
