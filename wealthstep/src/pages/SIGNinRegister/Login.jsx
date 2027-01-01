@@ -73,9 +73,14 @@ export default function Login() {
         : getPostLoginDestination()
       navigate(destination, { replace: true })
     } catch (error) {
-      if (error.code !== 'auth/popup-closed-by-user') {
+      console.error(`${providerName} sign-in failed:`, error)
+      if (error?.code !== 'auth/popup-closed-by-user') {
         const providerLabel = providerName === 'facebook' ? 'Facebook' : 'Google'
-        setSocialError(`${providerLabel} sign-in failed (${error.code || 'unknown'}).`)
+        const errorCode = error?.code
+        const errorMessage = typeof error?.message === 'string' && error.message.trim()
+          ? error.message.trim()
+          : 'The browser did not provide more details.'
+        setSocialError(`${providerLabel} sign-in failed${errorCode ? ` (${errorCode})` : ''}: ${errorMessage}`)
       }
     }
   }
